@@ -1,43 +1,25 @@
-# Geekothèque – Collection vierge + Encyclopédie
+# Geekothèque
 
-Application React/Vite locale, avec stockage IndexedDB.
+Application de collection personnelle avec stockage local et synchronisation manuelle entre appareils via Firebase Authentication et Cloud Firestore.
 
-## Fonctionnalités ajoutées
-- Rubrique **Encyclopédie** indépendante de l'inventaire.
-- Une fiche est créée automatiquement lorsqu'un objet est enregistré avec un nouvel univers (les photos d'ambiance ne créent pas de fiche).
-- Création manuelle d'une fiche, même sans objet associé.
-- Fiches conservées sur l'appareil : synopsis, type, année, pays, créateurs, réalisateur, studio, distribution/personnages, affiche et galerie d'images.
-- Recherche TMDB avec sélection explicite du résultat. La clé API est conservée dans le stockage local du navigateur et n'est jamais incluse dans les exports.
-- Recherche Wikidata sans clé API pour retrouver une entité et importer sa description et sa date de création quand disponible.
-- Plusieurs génériques YouTube par œuvre : titre, langue, type, URL, description et lecteur intégré.
-- Sauvegarde JSON inclut désormais les fiches encyclopédiques. Import fusionne les objets et les fiches.
+## Configuration Firebase (offre Spark)
 
-## TMDB
-Créer un compte développeur sur https://www.themoviedb.org/ et obtenir un jeton API Read Access. Le saisir dans le champ « Clé API personnelle » de l'éditeur d'une fiche. Il reste sur cet appareil. Sans clé TMDB, les fiches restent entièrement utilisables manuellement et la recherche Wikidata reste disponible.
+1. Dans Firebase Console, active **Authentication > Sign-in method > Email/Password**. L’application demande une vérification d’adresse avant d’autoriser la synchronisation.
+2. Crée une application Web dans les paramètres du projet et récupère la **clé Web API** et l’**ID du projet**.
+3. Crée ou conserve la base Cloud Firestore par défaut en mode natif. Aucun bucket Storage n’est utilisé. Ne relie pas de compte de facturation et ne passe pas au forfait Blaze.
+4. Dans **Firestore > Rules**, colle le contenu de `firestore.rules`, vérifie l’adresse `do060976@gmail.com`, puis publie les règles. Les règles décrites précédemment au niveau du seul chemin `/documents` ne couvraient pas les documents des collections ; il faut ces règles explicites pour `objets`, `univers` et `photos`. Les lectures et écritures restent refusées à tous les autres comptes.
+5. Pour un essai local, copie `.env.example` vers `.env.local` et renseigne `VITE_FIREBASE_API_KEY` et `VITE_FIREBASE_PROJECT_ID`.
+6. Dans GitHub, ajoute ces deux mêmes valeurs dans **Settings > Secrets and variables > Actions > Variables**. Le workflow les injecte au moment de la compilation. La clé Web API est une configuration client publique ; aucune clé de compte de service ne doit apparaître dans l’application.
+7. Lance l’application, crée le compte Firebase `do060976@gmail.com` si nécessaire, confirme le lien reçu par e-mail, puis connecte-toi sur chaque appareil et lance **Synchroniser maintenant**. Fais une sauvegarde JSON depuis chaque appareil avant la toute première fusion.
 
-Les informations et images TMDB sont soumises aux conditions d'utilisation et à l'attribution TMDB : https://www.themoviedb.org/terms-of-use. Pour un déploiement public, vérifier les obligations d'attribution et les conditions applicables à l'usage du service.
+## Données et photos
 
-## Vidéos et mode hors connexion
-Les fiches, textes et URL sont conservés localement et consultables hors ligne. La lecture YouTube et les images distantes nécessitent une connexion Internet. Les vidéos ne sont pas téléchargées dans l'application.
+La collection reste disponible hors ligne dans IndexedDB sur chaque appareil. Les fiches sont stockées dans `objets` et `univers`; les photos synchronisées séparément dans `photos`. La synchronisation est manuelle. Les fiches utilisent leur date de modification pour fusionner les changements et des marqueurs de suppression pour propager les suppressions.
 
-## Développement
-- `npm install`
-- `npm run dev`
-- `npm run build`
+Les originaux photo ne quittent pas l’appareil où ils ont été ajoutés. Pour la synchronisation, l’application réduit une copie à 1280 pixels maximum et vise moins de 700 Ko par photo. Les appareils synchronisés récupèrent cette version réduite. Les photos impossibles à réduire sous la limite sont signalées et restent intactes localement. Firebase Storage n’est pas utilisé.
 
-La collection ne contient aucun objet de démonstration. Le stockage IndexedDB est versionné et la migration ne vide pas le magasin existant.
+Firestore limite un document à 1 MiB. Le forfait Spark inclut une base gratuite avec 1 GiB stocké, 50 000 lectures, 20 000 écritures et 20 000 suppressions par jour, ainsi que 10 GiB de transfert sortant par mois. Au-delà des quotas Spark, le service est suspendu pour le reste de la période plutôt que facturé automatiquement ; l’application reste locale jusqu’à la reprise. Ces quotas sont partagés avec les autres usages du même projet. Consulte la page officielle des [quotas Firestore](https://firebase.google.com/docs/firestore/quotas) et de la [tarification Firestore](https://firebase.google.com/docs/firestore/pricing).
 
-## Synchronisation Supabase (version expérimentale)
+## Sauvegarde
 
-1. Dans le dossier du projet, copie `.env.example` vers `.env.local`.
-2. Renseigne `VITE_SUPABASE_URL` (Project URL) et `VITE_SUPABASE_PUBLISHABLE_KEY` (clé `sb_publishable_...`). Ne mets jamais une clé `sb_secret_...` dans l'application.
-3. Redémarre Vite après toute modification de `.env.local` (`npm run dev`).
-4. Dans l'application, crée un compte personnel avec ton adresse e-mail et un mot de passe, puis connecte-toi. Si la confirmation d'adresse est activée dans Supabase, valide le lien reçu avant de te connecter.
-5. Dans Supabase SQL Editor, exécute le contenu de `supabase/grants.sql` si les droits API des tables ne sont pas déjà accordés.
-6. Clique sur « Synchroniser maintenant » sur chaque appareil. Fais d'abord une sauvegarde JSON depuis chaque appareil.
-
-La collection reste stockée dans IndexedDB et consultable hors ligne. La synchronisation est déclenchée manuellement lorsqu'une connexion Internet est disponible. Les suppressions sont conservées sous forme de marqueurs locaux et distants afin qu'elles ne réapparaissent pas lors d'une fusion. Les photos sont actuellement synchronisées avec les données JSON (base64) ; le bucket privé est préparé dans Supabase mais le transfert séparé des fichiers vers Storage n'est pas encore activé.
-
-Pour le déploiement GitHub Pages, ajoute dans le dépôt GitHub (Settings > Secrets and variables > Actions > Variables) les variables `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY`, puis configure le workflow pour les injecter pendant le build. Le fichier `.env.local` n’est utilisé que pour les essais locaux et ne doit pas être publié.
-
-Important : la première synchronisation doit être faite après sauvegarde JSON des appareils concernés. Connecte le même compte sur chacun et lance la synchronisation pour fusionner les contenus. Ne restaure pas une sauvegarde en mode remplacement après activation de la synchronisation.
+Utilise régulièrement **Sauvegarder** pour télécharger une copie JSON. Une modification de schéma IndexedDB peut affecter les données locales ; ce projet ne change pas la version de la base locale lors de la conversion Firebase.

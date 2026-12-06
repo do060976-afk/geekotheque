@@ -4,7 +4,7 @@ function openDB():Promise<IDBDatabase>{return new Promise((res,rej)=>{const r=in
 export async function allItems():Promise<Item[]>{const d=await openDB();return new Promise((res,rej)=>{const r=d.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res((r.result as Item[]).sort((a,b)=>b.updated-a.updated));r.onerror=()=>rej(r.error)})}
 export async function saveItem(i:Item){const d=await openDB();return new Promise<void>((res,rej)=>{const r=d.transaction(STORE,'readwrite').objectStore(STORE).put(i);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
 export async function deleteItemLocal(id:string){const d=await openDB();return new Promise<void>((res,rej)=>{const r=d.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
-export async function deleteItem(id:string){const {recordDeletion}=await import('./supabase');recordDeletion(id,'item');await deleteItemLocal(id)}
+export async function deleteItem(id:string){const {recordDeletion}=await import('./firebase');recordDeletion(id,'item');await deleteItemLocal(id)}
 export async function replaceItems(items:Item[]){const d=await openDB();return new Promise<void>((res,rej)=>{const t=d.transaction(STORE,'readwrite'),s=t.objectStore(STORE);s.clear();items.forEach(x=>s.put(x));t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
 export async function mergeItems(items:Item[]){const current=await allItems(),map=new Map(current.map(x=>[x.id,x]));items.forEach(x=>{const old=map.get(x.id);if(!old||x.updated>old.updated)map.set(x.id,x)});await replaceItems([...map.values()])}
 
@@ -15,5 +15,5 @@ export function openUniverseDB():Promise<IDBDatabase>{return new Promise((res,re
 export async function allUniverses():Promise<Universe[]>{const d=await openUniverseDB();return new Promise((res,rej)=>{const r=d.transaction(UNIVERSES).objectStore(UNIVERSES).getAll();r.onsuccess=()=>res((r.result as Universe[]).sort((a,b)=>a.name.localeCompare(b.name)));r.onerror=()=>rej(r.error)})}
 export async function saveUniverse(u:Universe){const d=await openUniverseDB();return new Promise<void>((res,rej)=>{const r=d.transaction(UNIVERSES,'readwrite').objectStore(UNIVERSES).put({...u,updated:Date.now()});r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
 export async function deleteUniverseLocal(id:string){const d=await openUniverseDB();return new Promise<void>((res,rej)=>{const r=d.transaction(UNIVERSES,'readwrite').objectStore(UNIVERSES).delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
-export async function deleteUniverse(id:string){const {recordDeletion}=await import('./supabase');recordDeletion(id,'universe');await deleteUniverseLocal(id)}
+export async function deleteUniverse(id:string){const {recordDeletion}=await import('./firebase');recordDeletion(id,'universe');await deleteUniverseLocal(id)}
 export async function saveUniverseLocal(u:Universe){const d=await openUniverseDB();return new Promise<void>((res,rej)=>{const r=d.transaction(UNIVERSES,'readwrite').objectStore(UNIVERSES).put(u);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}

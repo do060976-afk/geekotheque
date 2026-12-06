@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'do060976@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    match /objets/{documentId} {
+      allow read, write: if isOwner();
+    }
+
+    match /univers/{documentId} {
+      allow read, write: if isOwner();
+    }
+
+    match /photos/{documentId} {
+      allow read, write: if isOwner();
+    }
+  }
+}
