@@ -10,6 +10,7 @@ const OWNER_EMAIL = 'do060976@gmail.com';
 export type Session = { idToken: string; refreshToken: string; expiresAt: number; user: { id: string; email: string } };
 type Tombstone = { id: string; kind: 'item' | 'universe'; updated: number };
 type FirestoreDocument = { name: string; fields?: Record<string, Value> };
+type RemoteRecord = { id: string; data: Record<string, any>; updated: number; deleted: boolean };
 type Value = Record<string, any>;
 
 export const isFirebaseConfigured = () => Boolean(API_KEY && PROJECT_ID);
@@ -182,7 +183,7 @@ export async function synchronize(items: Item[], universes: Universe[]) {
   const dead = tombstones(); const allPhotoDocs = await listDocuments('photos');
   for (const kind of ['item', 'universe'] as const) {
     const collectionName = parentCollection(kind); const local = localByKind(items, universes, kind) as Array<Item | Universe>;
-    const remote = (await listDocuments(collectionName)).map(document => ({ id: documentId(document), ...decodeFields(document.fields) }));
+    const remote: RemoteRecord[] = (await listDocuments(collectionName)).map(document => ({ id: documentId(document), ...decodeFields(document.fields) } as RemoteRecord));
     const remoteById = new Map(remote.map(record => [record.id, record]));
     const localById = new Map(local.map(record => [record.id, record]));
     for (const record of local) {
@@ -203,7 +204,7 @@ export async function synchronize(items: Item[], universes: Universe[]) {
         await deletePhotoSet(kind, tombstone.id, allPhotoDocs);
       }
     }
-    const refreshed = (await listDocuments(collectionName)).map(document => ({ id: documentId(document), ...decodeFields(document.fields) }));
+    const refreshed: RemoteRecord[] = (await listDocuments(collectionName)).map(document => ({ id: documentId(document), ...decodeFields(document.fields) } as RemoteRecord));
     for (const record of refreshed) {
       const localRecord = localById.get(record.id); const tombstone = tombstones().find(t => t.id === record.id && t.kind === kind);
       if (record.deleted) {
