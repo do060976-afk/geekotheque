@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
 
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +30,11 @@ jobs:
         with:
           node-version: 20
           cache: npm
+
+      - name: Check Firebase configuration
+        run: |
+          test -n "$VITE_FIREBASE_API_KEY" || (echo "::error::Missing repository variable VITE_FIREBASE_API_KEY"; exit 1)
+          test -n "$VITE_FIREBASE_PROJECT_ID" || (echo "::error::Missing repository variable VITE_FIREBASE_PROJECT_ID"; exit 1)
 
       - run: npm ci
 
