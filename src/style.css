@@ -244,3 +244,10 @@
 .slideshow-caption h2{margin:4px 0;color:#fff;font-size:clamp(20px,3vw,30px)}
 .slideshow-count{top:14px;right:14px;bottom:auto}
 @media(max-width:560px){.slideshow-scene{margin:8px auto}.slideshow-photo-frame{min-height:160px;border-radius:12px}.slideshow-caption{left:auto;bottom:auto;margin-top:8px;padding:9px 12px}.slideshow-caption h2{font-size:20px}}
+.slideshow-photo-frame.focus>img{object-position:center 72%}
+.slideshow-photo-frame.entier{background:radial-gradient(ellipse at center,#48406f 0%,#28234a 66%,#201c3b 100%)}
+.slideshow-controls{flex-wrap:wrap}
+@media(max-width:560px){.slideshow-controls button{flex:1 1 36%;min-width:0}}
+
+.slideshow-photo-frame.focus>img{transform:scale(1.18) translateY(-3%)}
+
