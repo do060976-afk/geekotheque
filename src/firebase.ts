@@ -136,6 +136,37 @@ async function listDocuments(collectionName: string): Promise<FirestoreDocument[
   } while (token);
   return documents;
 }
+async function listPublicDocuments(collectionName: string): Promise<FirestoreDocument[]> {
+  const documents: FirestoreDocument[] = []; let token = '';
+  do {
+    const query = new URLSearchParams({ pageSize: '1000' }); if (token) query.set('pageToken', token);
+    const data = await jsonRequest(`${firestoreBase()}/${collectionName}?${query}`);
+    documents.push(...(data.documents || [])); token = data.nextPageToken || '';
+  } while (token);
+  return documents;
+}
+export async function fetchPublicCollection(): Promise<{ items: Item[]; universes: Universe[] }> {
+  if (!isFirebaseConfigured()) throw new Error('La configuration Firebase du site est absente.');
+  const [itemDocuments, universeDocuments, photoDocuments] = await Promise.all([
+    listPublicDocuments('objets'), listPublicDocuments('univers'), listPublicDocuments('photos'),
+  ]);
+  const photoRows = photoDocuments.map(document => decodeFields(document.fields));
+  const photosByItem = new Map<string, Array<{ index: number; dataUrl: string }>>();
+  for (const photo of photoRows) {
+    if (photo.kind !== 'item' || typeof photo.entityId !== 'string' || typeof photo.dataUrl !== 'string') continue;
+    const list = photosByItem.get(photo.entityId) || [];
+    list.push({ index: Number(photo.index) || 0, dataUrl: photo.dataUrl }); photosByItem.set(photo.entityId, list);
+  }
+  const items = itemDocuments.map(document => {
+    const remote = decodeFields(document.fields);
+    return { ...remote.data, id: documentId(document), updated: Number(remote.updated) || 0, deleted: Boolean(remote.deleted), photos: (photosByItem.get(documentId(document)) || []).sort((a, b) => a.index - b.index).map(photo => photo.dataUrl) } as Item & { deleted?: boolean };
+  }).filter(item => !item.deleted);
+  const universes = universeDocuments.map(document => {
+    const remote = decodeFields(document.fields);
+    return { ...remote.data, id: documentId(document), updated: Number(remote.updated) || 0, deleted: Boolean(remote.deleted) } as Universe & { deleted?: boolean };
+  }).filter(universe => !universe.deleted);
+  return { items, universes };
+}
 function documentId(document: FirestoreDocument) { return decodeURIComponent(document.name.split('/').pop() || ''); }
 async function writeDocument(collectionName: string, id: string, fields: Record<string, any>) {
   const url = `${firestoreBase()}/${collectionName}/${encodeURIComponent(id)}`;
