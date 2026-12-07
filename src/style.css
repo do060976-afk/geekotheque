@@ -249,5 +249,5 @@
 .slideshow-controls{flex-wrap:wrap}
 @media(max-width:560px){.slideshow-controls button{flex:1 1 36%;min-width:0}}
 
-.slideshow-photo-frame.focus>img{transform:scale(1.18) translateY(-3%)}
+.slideshow-photo-frame.focus>img{transform:scale(1.35) translateY(-7%)}
 
