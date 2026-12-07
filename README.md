@@ -28,3 +28,7 @@ Firestore limite un document à 1 MiB. Le forfait Spark inclut 1 GiB de stockage
 ## Sauvegarde
 
 Utilise régulièrement **Sauvegarder** pour télécharger une copie JSON. La conversion Firebase ne change pas la version de la base locale IndexedDB.
+
+## Quiz avec sources en ligne
+
+Le quiz peut enrichir les questions avec des faits structurés de Wikidata (créateurs, dates, pays, genre, studio, musique). Il utilise l’identifiant Wikidata déjà renseigné dans une fiche ou cherche un titre correspondant. Chaque question en ligne affiche un lien vers sa source. Les résultats sont mis en cache dans le navigateur ; si la source ne répond pas ou si une fiche n’existe pas, le quiz garde les questions fondées sur la collection et l’encyclopédie locales. Cette consultation est en lecture seule et ne modifie pas Firebase.
