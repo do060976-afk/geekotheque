@@ -2,7 +2,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import type {Item,Universe} from './db';
 
 type Choice={id:string;label:string};
-type Question={prompt:string;answerId:string;answerLabel:string;choices:Choice[];clue:string;image?:string;kind:'objet'|'univers'};
+type Question={prompt:string;answerId:string;answerLabel:string;choices:Choice[];clue:string;image?:string;kind:'objet'|'univers';sourceUrl?:string;sourceLabel?:string};
 const mix=<T,>(values:T[]):T[]=>{const out=[...values];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out};
 const keyName=(name:string)=>name.trim().toLocaleLowerCase('fr');
 
