@@ -1,4 +1,4 @@
-type OcrWord={text:string;confidence:number;bbox:{x0:number;y0:number;x1:number;y1:number}};
+export type OcrWord={text:string;confidence:number;bbox:{x0:number;y0:number;x1:number;y1:number}};
 type OcrWorker={recognize:(image:string,options?:Record<string,unknown>,output?:Record<string,boolean>)=>Promise<{data:{text:string;blocks?:Array<{paragraphs?:Array<{lines?:Array<{words?:OcrWord[]}>}>}>|null}}>;terminate:()=>Promise<unknown>};
 type OcrApi={createWorker:(languages:string[],oem?:number,options?:{logger?:(message:{status?:string;progress?:number})=>void})=>Promise<OcrWorker>};
 declare global {interface Window {Tesseract?:OcrApi}}
