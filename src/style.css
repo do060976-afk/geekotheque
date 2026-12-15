@@ -336,3 +336,13 @@ main{padding-top:30px}.app main>header{margin-bottom:20px}.app main>header .eyeb
 
 /* Outil de rognage libre partagé entre la collection et la Music Room */
 .cropper-dialog{width:min(900px,96vw)}.cropper-help{margin:12px 0;color:#555;font-size:.94rem}.cropper-canvas-wrap{display:flex;justify-content:center;align-items:center;min-height:180px;max-height:58vh;overflow:auto;background:#202236;border-radius:14px;padding:8px}.cropper-canvas-wrap canvas{max-width:100%;max-height:56vh;object-fit:contain;cursor:crosshair;border-radius:6px;touch-action:none}.cropper-dialog .editor-buttons{margin-top:12px}
+
+/* Liens d'écoute de la Music Room */
+.music-listen-block{margin:18px 0;padding:14px;background:#171410;border:1px solid #6a4b2e;border-radius:10px}
+.music-listen-block>b,.music-link-editor h4{display:block;color:#e8ad61;font-size:11px;letter-spacing:1.5px;margin:0 0 10px}
+.music-listen-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.music-listen-buttons a{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid #9a673d;border-radius:8px;background:#302318;color:#ffe4bd;text-decoration:none;font-size:12px;font-weight:700}
+.music-listen-buttons a:hover{background:#52351f;border-color:#e4a65c}
+.music-listen-block small,.music-link-editor p{display:block;color:#b8a98c;font-size:11px;line-height:1.5;margin:10px 0 0}
+.music-link-editor{margin:18px 0;padding:14px;background:#171410;border:1px solid #4d3d2c;border-radius:10px}
+.music-link-editor .music-fields{margin:12px 0 0}
