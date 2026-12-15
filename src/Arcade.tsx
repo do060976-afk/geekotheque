@@ -6,7 +6,7 @@ type GameStatus='ready'|'playing'|'paused'|'over';
 type Brick={x:number;y:number;alive:boolean};
 type Invader={x:number;y:number;alive:boolean};
 type Model={
-  score:number;aiScore:number;lives:number;won:boolean;
+  score:number;lives:number;won:boolean;
   snake:Point[];direction:Point;nextDirection:Point|null;food:Point|null;snakeClock:number;
   ballX:number;ballY:number;ballVX:number;ballVY:number;paddleX:number;aiX:number;
   bricks:Brick[];bullets:Point[];enemyBullets:Point[];invaders:Invader[];invaderDirection:number;playerX:number;fireClock:number;enemyFireClock:number;
@@ -15,7 +15,7 @@ const W=360;
 const BEST_PREFIX='geekotheque-arcade-best-';
 const GAMES:{id:GameId;title:string;icon:string;description:string;controls:string}[]=[
   {id:'snake',title:'Snake',icon:'🐍',description:'Grandis sans toucher les murs ni ta queue.',controls:'Balaye le plateau ou utilise les flèches.'},
-  {id:'pong',title:'Pong',icon:'🏓',description:'Renvoie la balle face à l’ordinateur.',controls:'Glisse sur le plateau ou maintiens ← / →.'},
+  {id:'pong',title:'Pong',icon:'🏓',description:'Renvoye la balle face à l’ordinateur.',controls:'Glisse sur le plateau ou maintiens ← / →.'},
   {id:'breakout',title:'Casse-briques',icon:'🧱',description:'Détruis les briques et garde la balle en jeu.',controls:'Déplace la raquette au doigt ou avec ← / →.'},
   {id:'invaders',title:'Space Invaders',icon:'👾',description:'Défends la planète contre la vague pixelisée.',controls:'← / → pour bouger, FEU pour tirer.'},
   {id:'simon',title:'Simon',icon:'🟢',description:'Observe la séquence, puis reproduis-la.',controls:'Tape les couleurs dans le bon ordre.'}
@@ -27,7 +27,7 @@ function createModel(game:Exclude<GameId,'simon'>):Model{
   const snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}];
   const bricks:Brick[]=[];for(let row=0;row<5;row++)for(let col=0;col<8;col++)bricks.push({x:16+col*41,y:74+row*24,alive:true});
   const invaders:Invader[]=[];for(let row=0;row<4;row++)for(let col=0;col<7;col++)invaders.push({x:38+col*44,y:65+row*34,alive:true});
-  return{score:0,aiScore:0,lives:3,won:false,snake,direction:{x:1,y:0},nextDirection:null,food:makeFood(snake),snakeClock:0,ballX:W/2,ballY:250,ballVX:155,ballVY:220,paddleX:W/2,aiX:W/2,bricks,bullets:[],enemyBullets:[],invaders,invaderDirection:1,playerX:W/2,fireClock:0,enemyFireClock:700};
+  return{score:0,lives:3,won:false,snake,direction:{x:1,y:0},nextDirection:null,food:makeFood(snake),snakeClock:0,ballX:W/2,ballY:250,ballVX:155,ballVY:220,paddleX:W/2,aiX:W/2,bricks,bullets:[],enemyBullets:[],invaders,invaderDirection:1,playerX:W/2,fireClock:0,enemyFireClock:700};
 }
 function roundRect(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number,color:string){ctx.fillStyle=color;ctx.beginPath();if(typeof ctx.roundRect==='function')ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill()}
 
@@ -39,14 +39,13 @@ function CanvasGame({game,onBack}:{game:Exclude<GameId,'simon'>;onBack:()=>void}
   const swipeRef=useRef<Point|null>(null);
   const [status,setStatus]=useState<GameStatus>('ready');
   const [score,setScore]=useState(0);
-  const [aiScore,setAiScore]=useState(0);
   const [best,setBest]=useState(()=>loadBest(game));
   const [lives,setLives]=useState(3);
   const width=W;
   const height=game==='snake'?360:520;
   function changeStatus(value:GameStatus){statusRef.current=value;setStatus(value)}
   function recordScore(value:number){const m=modelRef.current;m.score=value;setScore(value);const previous=loadBest(game);if(value>previous){saveBest(game,value);setBest(value)}}
-  function startGame(){modelRef.current=createModel(game);setScore(0);setAiScore(0);setLives(3);keysRef.current.clear();changeStatus('playing')}
+  function startGame(){modelRef.current=createModel(game);setScore(0);setLives(3);keysRef.current.clear();changeStatus('playing')}
   function pauseGame(){if(statusRef.current==='playing')changeStatus('paused');else if(statusRef.current==='paused')changeStatus('playing')}
   function setSnakeDirection(direction:Point){if(game!=='snake')return;const model=modelRef.current;const current=model.nextDirection||model.direction;if(direction.x===-current.x&&direction.y===-current.y)return;if(direction.x===current.x&&direction.y===current.y)return;model.nextDirection=direction;if(statusRef.current==='ready')changeStatus('playing')}
   function movePaddle(clientX:number,rect:DOMRect){const model=modelRef.current;model.paddleX=Math.max(42,Math.min(W-42,(clientX-rect.left)/rect.width*W));model.playerX=Math.max(20,Math.min(W-20,(clientX-rect.left)/rect.width*W))}
@@ -75,15 +74,13 @@ function CanvasGame({game,onBack}:{game:Exclude<GameId,'simon'>;onBack:()=>void}
       const left=keys.has('arrowleft')||keys.has('a')||keys.has('q');const right=keys.has('arrowright')||keys.has('d');
       if(game==='pong'){
         m.paddleX=Math.max(46,Math.min(W-46,m.paddleX+(right?280*seconds:0)-(left?280*seconds:0)));
-        // L'ordinateur suit la balle, mais volontairement moins vite que le joueur.
-        m.aiX+=Math.max(-125*seconds,Math.min(125*seconds,m.ballX-m.aiX));
+        m.aiX+=Math.max(-180*seconds,Math.min(180*seconds,m.ballX-m.aiX));
         m.ballX+=m.ballVX*seconds;m.ballY+=m.ballVY*seconds;
         if(m.ballX<10||m.ballX>W-10){m.ballVX*=-1;m.ballX=Math.max(10,Math.min(W-10,m.ballX))}
-        if(m.ballVY>0&&m.ballY>=H-48&&m.ballY<=H-30&&Math.abs(m.ballX-m.paddleX)<55){m.ballY=H-48;m.ballVY=-Math.abs(m.ballVY);m.ballVX+=(m.ballX-m.paddleX)*2.0}
-        if(m.ballVY<0&&m.ballY<=48&&m.ballY>=30&&Math.abs(m.ballX-m.aiX)<54){m.ballY=48;m.ballVY=Math.abs(m.ballVY);m.ballVX+=(m.ballX-m.aiX)*1.4}
-        // Un point est marqué dès qu'une raquette manque la balle. Premier à 5 points.
-        if(m.ballY<0){m.score+=1;scoreBy(m.score);if(m.score>=5){m.won=true;changeStatus('over')}else{m.ballX=W/2;m.ballY=H/2;m.ballVX=(Math.random()>.5?1:-1)*155;m.ballVY=220}}
-        else if(m.ballY>H+8){m.aiScore+=1;setAiScore(m.aiScore);if(m.aiScore>=5){m.won=false;changeStatus('over')}else{m.ballX=W/2;m.ballY=H/2;m.ballVX=(Math.random()>.5?1:-1)*155;m.ballVY=-220}}
+        
+        if(m.ballVY>0&&m.ballY>H-42&&Math.abs(m.ballX-m.paddleX)<53){m.ballY=H-42;m.ballVY=-Math.abs(m.ballVY);m.ballVX+=(m.ballX-m.paddleX)*2.1;scoreBy(m.score+1)}
+        if(m.ballVY<0&&m.ballY<48){m.ballY=48;m.ballVY=Math.abs(m.ballVY);if(Math.abs(m.ballX-m.aiX)<52)m.ballVX+=(m.ballX-m.aiX)*1.25;else scoreBy(m.score+3)}
+        if(m.ballY>H+18)loseLife();
         return;
       }
       if(game==='breakout'){
@@ -123,7 +120,7 @@ function CanvasGame({game,onBack}:{game:Exclude<GameId,'simon'>;onBack:()=>void}
         ctx.strokeStyle='#ffffff3b';ctx.setLineDash([8,10]);ctx.beginPath();ctx.moveTo(18,H/2);ctx.lineTo(W-18,H/2);ctx.stroke();ctx.setLineDash([]);
         roundRect(ctx,m.aiX-42,30,84,11,6,'#ff5db4');roundRect(ctx,m.paddleX-42,H-41,84,11,6,'#55f2e7');
         ctx.fillStyle='#ffd84f';ctx.beginPath();ctx.arc(m.ballX,m.ballY,9,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#ffffff88';ctx.font='bold 14px monospace';ctx.textAlign='center';ctx.fillText('ORDI',W/2,20);ctx.fillStyle='#ffffffaa';ctx.font='bold 24px monospace';ctx.fillText(`${m.aiScore}  —  ${m.score}`,W/2,H/2-12);return;
+        ctx.fillStyle='#ffffff88';ctx.font='bold 14px monospace';ctx.textAlign='center';ctx.fillText('ORDI',W/2,20);return;
       }
       if(game==='breakout'){
         const colors=['#ff65aa','#ffb54d','#ffe25b','#69e5d7','#aa88ff'];
@@ -140,9 +137,9 @@ function CanvasGame({game,onBack}:{game:Exclude<GameId,'simon'>;onBack:()=>void}
   function pointerMove(event:ReactPointerEvent<HTMLCanvasElement>){if(game==='pong'||game==='breakout'||game==='invaders'){if(event.buttons||event.pointerType==='touch')movePaddle(event.clientX,event.currentTarget.getBoundingClientRect())}}
   function pointerUp(event:ReactPointerEvent<HTMLCanvasElement>){if(game!=='snake'||!swipeRef.current)return;const dx=event.clientX-swipeRef.current.x,dy=event.clientY-swipeRef.current.y;swipeRef.current=null;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;setSnakeDirection(Math.abs(dx)>Math.abs(dy)?{x:dx>0?1:-1,y:0}:{x:0,y:dy>0?1:-1})}
   function heldButton(key:string,pressed:boolean){if(pressed)keysRef.current.add(key);else keysRef.current.delete(key)}
-  const statusText=status==='ready'?'Prêt à jouer':status==='paused'?'Pause':game==='pong'?(modelRef.current.won?'Tu as gagné la partie !':'L’ordinateur remporte la partie.') :modelRef.current.won&&game==='snake'?'Grille complète !':game==='invaders'&&modelRef.current.won?'Planète sauvée !':game==='breakout'&&modelRef.current.won?'Bravo, toutes les briques !':'Partie terminée';
+  const statusText=status==='ready'?'Prêt à jouer':status==='paused'?'Pause':modelRef.current.won&&game==='snake'?'Grille complète !':game==='invaders'&&modelRef.current.won?'Planète sauvée !':game==='breakout'&&modelRef.current.won?'Bravo, toutes les briques !':'Partie terminée';
   return <section className="arcade-game">
-    <div className="arcade-game-head"><button className="arcade-back" onClick={onBack}>← Tous les jeux</button><div className="arcade-game-title"><span>{GAMES.find(entry=>entry.id===game)?.icon}</span><h3>{GAMES.find(entry=>entry.id===game)?.title}</h3></div><div className="arcade-scores">{game==='pong'?<><div><small>TOI</small><b>{score}</b></div><div><small>ORDI</small><b>{aiScore}</b></div></>:<><div><small>SCORE</small><b>{score}</b></div><div><small>RECORD</small><b>{best}</b></div>{(game==='breakout'||game==='invaders')&&<div><small>VIES</small><b>{lives}</b></div>}</>}</div></div>
+    <div className="arcade-game-head"><button className="arcade-back" onClick={onBack}>← Tous les jeux</button><div className="arcade-game-title"><span>{GAMES.find(entry=>entry.id===game)?.icon}</span><h3>{GAMES.find(entry=>entry.id===game)?.title}</h3></div><div className="arcade-scores"><div><small>SCORE</small><b>{score}</b></div><div><small>RECORD</small><b>{best}</b></div>{(game==='pong'||game==='breakout'||game==='invaders')&&<div><small>VIES</small><b>{lives}</b></div>}</div></div>
     <div className={'arcade-play-area '+(game==='snake'?'snake':'portrait')}><canvas ref={canvasRef} aria-label={'Partie de '+game} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}/>{status!=='playing'&&<div className="arcade-overlay"><span>{status==='ready'?'🕹️':status==='paused'?'⏸️':modelRef.current.won?'🏆':'👾'}</span><h4>{statusText}</h4><p>{status==='ready'?GAMES.find(entry=>entry.id===game)?.controls:status==='paused'?'Reprends quand tu veux.':'Ton meilleur score est conservé sur cet appareil.'}</p><button className="primary" onClick={()=>status==='paused'?changeStatus('playing'):startGame()}>{status==='paused'?'Reprendre':status==='ready'?'Jouer':'Rejouer'}</button></div>}</div>
     <div className="arcade-touch-controls">
       {game==='snake'&&<div className="arcade-dpad"><button className="up" aria-label="Haut" onClick={()=>setSnakeDirection({x:0,y:-1})}>▲</button><button className="left" aria-label="Gauche" onClick={()=>setSnakeDirection({x:-1,y:0})}>◀</button><button className="right" aria-label="Droite" onClick={()=>setSnakeDirection({x:1,y:0})}>▶</button><button className="down" aria-label="Bas" onClick={()=>setSnakeDirection({x:0,y:1})}>▼</button></div>}
@@ -165,5 +162,5 @@ function SimonGame({onBack}:{onBack:()=>void}){
 
 export default function Arcade(){
   const [selected,setSelected]=useState<GameId|null>(null);
-  return <section className="arcade-page"><div className="arcade-intro"><div><span className="eyebrow">ARCADE RÉTRO · MINI-JEUX</span><h3>La pause récré de la Geekothèque</h3><p>Un joystick, quelques pixels et un petit retour en enfance.</p></div><span className="arcade-cabinet">🕹️</span></div>{selected?(selected==='simon'?<SimonGame onBack={()=>setSelected(null)}/>:<CanvasGame key={selected} game={selected} onBack={()=>setSelected(null)}/>):<><div className="arcade-game-grid">{GAMES.map(game=><button key={game.id} className="arcade-game-card" onClick={()=>setSelected(game.id)}><span className="arcade-game-icon">{game.icon}</span><b>{game.title}</b><small>{game.description}</small><span className="arcade-card-link">Jouer →</span></button>)}</div><p className="arcade-local-note">Les records sont gardés sur cet appareil et ne sont pas envoyés sur ton compte.</p></>}</section>;
+  return <section className="arcade-page"><div className="arcade-intro"><div><span className="eyebrow">ARCADE RÉTRO · MINI-JEUX</span><h3>La pause récré du vidéoclub</h3><p>Un joystick, quelques pixels et un petit retour en enfance.</p></div><span className="arcade-cabinet">🕹️</span></div>{selected?(selected==='simon'?<SimonGame onBack={()=>setSelected(null)}/>:<CanvasGame key={selected} game={selected} onBack={()=>setSelected(null)}/>):<><div className="arcade-game-grid">{GAMES.map(game=><button key={game.id} className="arcade-game-card" onClick={()=>setSelected(game.id)}><span className="arcade-game-icon">{game.icon}</span><b>{game.title}</b><small>{game.description}</small><span className="arcade-card-link">Jouer →</span></button>)}</div><p className="arcade-local-note">Les records sont gardés sur cet appareil et ne sont pas envoyés sur ton compte.</p></>}</section>;
 }
