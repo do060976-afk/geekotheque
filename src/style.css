@@ -333,3 +333,22 @@ main{padding-top:30px}.app main>header{margin-bottom:20px}.app main>header .eyeb
 .music-encyclopedia-details{margin:18px 0;padding:16px;border:1px solid rgba(216,170,99,.3);border-radius:12px;background:rgba(216,170,99,.06)}
 .music-encyclopedia-details h3{margin:0 0 12px;color:#d8aa63}
 .music-encyclopedia-details p{margin:6px 0}
+
+/* Music Room : filtres, compteur et agrandissement des pochettes */
+.music-filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:-8px 0 20px;padding:12px;background:#171410;border:1px solid #4d3d2c;border-radius:11px}
+.music-filter-title{display:flex;align-items:center;gap:6px;color:#e5a65b;font-size:12px;font-weight:800;margin-right:3px}
+.music-filters select{background:#211c16;color:#f6e8cd;border:1px solid #655039;border-radius:8px;padding:9px;max-width:100%}
+.music-filters>button{background:transparent;border:1px solid #72583b;border-radius:8px;color:#eac18a;padding:8px 10px;cursor:pointer;font-size:12px}
+.music-filter-count{margin-left:auto;color:#f5d6a5;font-size:12px;font-weight:800;white-space:nowrap}
+.music-card{position:relative}
+.music-card-zoom{position:absolute;top:17px;right:17px;width:34px;height:34px;display:grid;place-items:center;border:1px solid #ffffff80;border-radius:8px;background:#100d0dcc;color:#fff;cursor:pointer;opacity:.92}
+.music-card-zoom:hover{background:#a74b32}
+.music-readonly-cover button,.music-photo-preview button{position:relative;display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;cursor:zoom-in}
+.music-readonly-cover button>img,.music-photo-preview button>img{display:block;width:100%;height:auto;max-height:360px;object-fit:contain}
+.music-readonly-cover button>svg,.music-photo-preview button>svg{position:absolute;right:9px;bottom:9px;padding:5px;width:30px;height:30px;border-radius:7px;background:#100d0dcc;color:#fff}
+.music-readonly-photos button{padding:0;border:0;background:transparent;cursor:zoom-in}
+.music-lightbox{position:fixed;inset:0;z-index:1200;background:#050403f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:48px 20px 24px;cursor:zoom-out}
+.music-lightbox>img{display:block;max-width:min(92vw,1000px);max-height:82vh;object-fit:contain;box-shadow:0 12px 50px #000b;cursor:default}
+.music-lightbox>span{color:#d8c6a9;font-size:12px}
+.music-lightbox-close{position:absolute;top:14px;right:18px;width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:50%;background:#211b16;color:#fff;cursor:pointer}
+@media(max-width:650px){.music-filters>*{flex:1 1 42%}.music-filter-title{flex-basis:100%}.music-filter-count{flex-basis:100%;margin-left:0}.music-card-zoom{top:15px;right:15px}}
