@@ -21,7 +21,14 @@ function makeZip(entries: ZipEntry[]): Blob {
   }
   const centralSize = central.reduce((n,x)=>n+x.length,0), end = new Uint8Array(22), ev = new DataView(end.buffer);
   u32(ev,0,0x06054b50); u16(ev,8,entries.length); u16(ev,10,entries.length); u32(ev,12,centralSize); u32(ev,16,offset); u16(ev,20,0);
-  return new Blob([...local,...central,end],{type:'application/zip'});
+  // BlobPart attend un ArrayBuffer (et non un ArrayBufferLike pouvant être partagé).
+  // On assemble donc les blocs dans un buffer neuf avant de créer le Blob.
+  const parts = [...local, ...central, end];
+  const size = parts.reduce((total, part) => total + part.byteLength, 0);
+  const merged = new Uint8Array(size);
+  let cursor = 0;
+  for (const part of parts) { merged.set(part, cursor); cursor += part.byteLength; }
+  return new Blob([merged.buffer as ArrayBuffer], { type: 'application/zip' });
 }
 function safeName(value: string) { return (value || 'sans-nom').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-|-$/g,'').slice(0,70) || 'sans-nom'; }
 function extension(mime: string) { return mime.includes('png')?'png':mime.includes('webp')?'webp':mime.includes('gif')?'gif':mime.includes('svg')?'svg':mime.includes('jpeg')||mime.includes('jpg')?'jpg':'bin'; }
