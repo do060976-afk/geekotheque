@@ -253,7 +253,7 @@
 
 .ocr-source{width:max-content;color:#7461bd;font-size:10px;font-weight:800;text-decoration:none}.ocr-source:hover{text-decoration:underline}
 
-/* Direction artistique « vidéoclub rétro vivant » */
+/* Direction artistique « pop culture rétro vivante » */
 :root{color-scheme:dark;--retro-bg:#120e21;--retro-panel:#201832;--retro-ink:#fff5e8;--retro-muted:#b8accb;--retro-line:#4c365d;--retro-pink:#ff5caa;--retro-cyan:#59eee4;--retro-yellow:#ffd552}
 body{background:var(--retro-bg)}
 .app{color:var(--retro-ink);background:radial-gradient(ellipse at 75% 0%,#44205055,transparent 34rem),radial-gradient(ellipse at 22% 78%,#123b4a30,transparent 32rem),var(--retro-bg)}
