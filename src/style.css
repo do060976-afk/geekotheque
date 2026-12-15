@@ -370,3 +370,11 @@ main{padding-top:30px}.app main>header{margin-bottom:20px}.app main>header .eyeb
 .music-crate-footer{padding-top:12px;border-top:1px solid #61472e}.music-crate-footer>div{display:flex;gap:7px}.music-crate-footer button{border:1px solid #6f5438;border-radius:7px;background:#241b13;color:#eac18a;padding:7px 10px;cursor:pointer}.music-crate-footer button:disabled{opacity:.35;cursor:not-allowed}
 @keyframes crateFlip{from{opacity:.55;transform:translateX(18px) rotateY(-12deg)}to{opacity:1;transform:translateX(0) rotateY(0)}}
 @media(max-width:650px){.music-shelf-heading{align-items:flex-start;gap:10px}.music-crate-toggle{font-size:11px;padding:9px}.music-crate{padding:12px 8px}.music-crate-stage{grid-template-columns:36px minmax(0,1fr) 36px;gap:2px;min-height:300px}.music-crate-nav{width:34px;height:44px}.music-crate-sleeves{min-height:290px}.music-crate-current{min-width:145px;width:66%}.music-crate-sleeve{width:45%}.music-crate-sleeve.offset--1{transform:translateX(-57%) rotateY(15deg) scale(.84)}.music-crate-sleeve.offset-1{transform:translateX(57%) rotateY(-15deg) scale(.84)}.music-crate-sleeve.offset--2,.music-crate-sleeve.offset-2{display:none}.music-crate-footer{align-items:flex-start;flex-direction:column}}
+
+
+/* Lien public Deezer dans les fiches Music Room */
+.music-deezer-link{margin:18px 0 8px}
+.music-deezer-link a{display:inline-flex;align-items:center;gap:9px;padding:11px 15px;border-radius:12px;background:#fce7f3;color:#8b1d5b;font-weight:700;text-decoration:none;transition:transform .18s ease,filter .18s ease}
+.music-deezer-link a:hover{transform:translateY(-1px);filter:brightness(.97)}
+.music-deezer-field{grid-column:1/-1}
+.music-deezer-field small{display:block;margin-top:5px;color:var(--muted,#777);font-size:.78rem;line-height:1.4}
