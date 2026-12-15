@@ -378,3 +378,6 @@ main{padding-top:30px}.app main>header{margin-bottom:20px}.app main>header .eyeb
 .music-deezer-link a:hover{transform:translateY(-1px);filter:brightness(.97)}
 .music-deezer-field{grid-column:1/-1}
 .music-deezer-field small{display:block;margin-top:5px;color:var(--muted,#777);font-size:.78rem;line-height:1.4}
+
+/* Capture photo directly from the device camera */
+.music-photo-actions{grid-column:1;display:flex;flex-direction:column;gap:8px;align-items:stretch}.music-photo-actions .music-photo-button{display:flex;min-height:34px;padding:7px 8px;border:1px solid #665039;border-radius:8px;background:#282119}.addphoto span{max-width:76px;line-height:1.2}
