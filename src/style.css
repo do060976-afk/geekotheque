@@ -436,3 +436,56 @@ main{padding-top:30px}.app main>header{margin-bottom:20px}.app main>header .eyeb
   main { padding: 16px 13px 24px !important; }
   header { padding-right: 52px; }
 }
+
+/* Navigation adaptative : barre latérale classique sur ordinateur, menu compact sur mobile. */
+@media (min-width: 851px) {
+  .sidebar {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    width: 250px !important;
+    height: 100vh !important;
+    padding: 26px 18px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    background: linear-gradient(180deg,#21142e,#171126 70%,#100c1c) !important;
+    border: 0 !important;
+    border-right: 1px solid #ffffff12 !important;
+    border-radius: 0 !important;
+    box-shadow: 8px 0 35px #08061155 !important;
+    z-index: 2 !important;
+  }
+  .sidebar .brand { display: flex !important; }
+  .sidebar .sidebar-bottom { display: grid !important; }
+  .sidebar .mobile-menu-toggle { display: none !important; }
+  .sidebar nav {
+    display: grid !important;
+    width: auto !important;
+    gap: 8px !important;
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .sidebar nav button {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    flex: initial !important;
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    padding: 13px !important;
+    font-size: 14px !important;
+    text-align: left !important;
+  }
+  main {
+    margin-left: 250px !important;
+    width: calc(100% - 250px) !important;
+    padding: 34px 40px !important;
+  }
+}
