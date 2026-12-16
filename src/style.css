@@ -346,3 +346,18 @@ main{padding-top:30px}.app main>header{margin-bottom:20px}.app main>header .eyeb
 .music-listen-block small,.music-link-editor p{display:block;color:#b8a98c;font-size:11px;line-height:1.5;margin:10px 0 0}
 .music-link-editor{margin:18px 0;padding:14px;background:#171410;border:1px solid #4d3d2c;border-radius:10px}
 .music-link-editor .music-fields{margin:12px 0 0}
+
+/* Menu compact sur smartphone : un seul bouton qui déplie la navigation */
+.mobile-menu-toggle{display:none}
+@media(max-width:850px){
+  .sidebar{width:auto;height:auto;inset:10px 10px auto auto;padding:0;display:block;flex-direction:initial;align-items:initial;justify-content:initial;border:0;border-radius:14px;background:transparent;box-shadow:none;z-index:20}
+  .sidebar .brand,.sidebar .sidebar-bottom{display:none!important}
+  .sidebar .mobile-menu-toggle{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 13px;border:1px solid #6c557c;border-radius:12px;background:#21142e;color:#fff4fb;box-shadow:0 5px 18px #08061177;font-weight:900;cursor:pointer}
+  .sidebar nav{display:none;position:absolute;top:52px;right:0;width:min(245px,calc(100vw - 24px));padding:9px;gap:5px;border:1px solid #60496f;border-radius:14px;background:#1b1428;box-shadow:0 15px 40px #0009}
+  .sidebar.mobile-menu-open nav{display:grid}
+  .sidebar nav button{width:100%;min-height:44px;display:flex;flex-direction:row;justify-content:flex-start;gap:11px;padding:11px 13px;font-size:13px;text-align:left;border-radius:9px}
+  .sidebar nav button svg{width:19px;height:19px}
+  .sidebar nav button.active,.sidebar nav button:hover{box-shadow:inset 3px 0 var(--retro-cyan),0 0 16px #39e6db18}
+  main{margin-left:0;width:100%;padding:72px 20px 28px}
+}
+@media(max-width:560px){main{padding:68px 13px 24px}.sidebar{top:9px;right:9px}.sidebar .mobile-menu-toggle{min-height:42px;padding:9px 11px}}
